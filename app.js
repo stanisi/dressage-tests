@@ -11,10 +11,8 @@ const TRAIL_SECONDS = 26;
 const TRAIL_STEP = 0.08;
 
 const arenaCanvas = document.querySelector('#arena');
+const arenaFrame = document.querySelector('#arenaFrame');
 const ctx = arenaCanvas.getContext('2d');
-const testSelect = document.querySelector('#testSelect');
-const testMeta = document.querySelector('#testMeta');
-const blurb = document.querySelector('#blurb');
 const movNum = document.querySelector('#movNum');
 const movOf = document.querySelector('#movOf');
 const gaitBadge = document.querySelector('#gaitBadge');
@@ -27,11 +25,10 @@ const clock = document.querySelector('#clock');
 const memoryButton = document.querySelector('#memory');
 const memoryNote = document.querySelector('#memoryNote');
 const quartersButton = document.querySelector('#quarters');
-const arenaButtons = document.querySelector('.arena-seg');
 const speedButtons = document.querySelector('.speeds');
 
 const state = {
-  testId: TESTS[0].id,
+  testId: TESTS.find((test) => test.arena === 'standard').id,
   runtime: null,
   geometry: null,
   time: 0,
@@ -62,23 +59,6 @@ let lastFrame = performance.now();
 boot();
 
 function boot() {
-  for (const test of TESTS) {
-    const option = document.createElement('option');
-    option.value = test.id;
-    option.textContent = `${test.name} · ${test.arenaLabel}`;
-    option.title = test.blurb;
-    testSelect.appendChild(option);
-  }
-
-  testSelect.addEventListener('change', () => selectTest(testSelect.value));
-  arenaButtons.addEventListener('click', (event) => {
-    const arena = event.target.closest('button')?.dataset.arena;
-    if (!arena) return;
-    const current = currentTest();
-    if (current.arena === arena) return;
-    const next = TESTS.find((test) => test.arena === arena);
-    if (next) selectTest(next.id);
-  });
   speedButtons.addEventListener('click', (event) => {
     const speed = Number(event.target.closest('button')?.dataset.speed);
     if (!speed) return;
@@ -100,18 +80,16 @@ function boot() {
     quartersButton.setAttribute('aria-pressed', String(state.quarters));
   });
 
-  scrubber.addEventListener('pointerdown', () => { state.scrubbing = true; });
-  window.addEventListener('pointerup', () => { state.scrubbing = false; });
+  scrubber.addEventListener('pointerdown', onScrubPointer);
+  scrubber.addEventListener('pointermove', onScrubPointer);
+  scrubber.addEventListener('pointerup', () => { state.scrubbing = false; });
   scrubber.addEventListener('pointercancel', () => { state.scrubbing = false; });
-  scrubber.addEventListener('input', () => {
-    state.time = (Number(scrubber.value) / 10000) * state.runtime.duration;
-    refreshReadout();
-  });
+  scrubber.addEventListener('keydown', onScrubKey);
 
   window.addEventListener('keydown', onKey);
 
   const observer = new ResizeObserver(() => resize());
-  observer.observe(arenaCanvas.parentElement);
+  observer.observe(arenaFrame);
   selectTest(state.testId);
   requestAnimationFrame(frame);
 
@@ -131,10 +109,6 @@ function selectTest(id) {
   state.time = 0;
   state.playing = false;
   state.movementId = '';
-  testSelect.value = id;
-  testMeta.textContent = `${currentTest().level} · ${currentTest().arenaLabel}`;
-  blurb.textContent = currentTest().blurb;
-  setPressed(arenaButtons, (button) => button.dataset.arena === currentTest().arena);
   renderTicks();
   updatePlayButton();
   resize();
@@ -190,7 +164,7 @@ function frame(now) {
 
 function resize() {
   if (!state.geometry) return;
-  const rect = arenaCanvas.parentElement.getBoundingClientRect();
+  const rect = arenaFrame.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   const width = Math.max(1, rect.width);
   const height = Math.max(1, rect.height);
@@ -544,12 +518,40 @@ function refreshReadout() {
     movText.textContent = movement.text;
     cardAccent.style.background = GAIT_COLOR[movement.gait];
   }
-  if (!state.scrubbing) {
-    const ratio = state.runtime.duration ? state.time / state.runtime.duration : 0;
-    scrubber.value = String(Math.round(ratio * 10000));
-  }
-  scrubber.style.setProperty('--progress', `${(Number(scrubber.value) / 10000) * 100}%`);
+  const ratio = state.runtime.duration ? state.time / state.runtime.duration : 0;
+  scrubber.style.setProperty('--progress', `${ratio * 100}%`);
+  scrubber.setAttribute('aria-valuenow', String(Math.round(ratio * 10000)));
+  scrubber.setAttribute('aria-valuetext', formatTime(state.time));
   clock.textContent = `${formatTime(state.time)} / ${formatTime(state.runtime.duration)}`;
+}
+
+function onScrubPointer(event) {
+  if (event.type === 'pointermove' && !state.scrubbing) return;
+  if (event.type === 'pointerdown') {
+    state.scrubbing = true;
+    scrubber.setPointerCapture(event.pointerId);
+  }
+  const rect = scrubber.getBoundingClientRect();
+  const ratio = rect.height ? 1 - (event.clientY - rect.top) / rect.height : 0;
+  state.time = Math.min(1, Math.max(0, ratio)) * state.runtime.duration;
+  refreshReadout();
+}
+
+function onScrubKey(event) {
+  const duration = state.runtime.duration || 1;
+  const ratio = state.time / duration;
+  if (event.key === 'ArrowUp') seekRatio(ratio + 0.02);
+  else if (event.key === 'ArrowDown') seekRatio(ratio - 0.02);
+  else if (event.key === 'Home') seekRatio(0);
+  else if (event.key === 'End') seekRatio(1);
+  else return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function seekRatio(ratio) {
+  state.time = Math.min(1, Math.max(0, ratio)) * state.runtime.duration;
+  refreshReadout();
 }
 
 function renderTicks() {
@@ -557,7 +559,7 @@ function renderTicks() {
   for (const movement of state.runtime.movements) {
     if (movement.movementNumber === 1) continue;
     const tick = document.createElement('span');
-    tick.style.left = `${(movement.start / state.runtime.duration) * 100}%`;
+    tick.style.bottom = `${(movement.start / state.runtime.duration) * 100}%`;
     tick.title = `Movement ${movement.movementNumber}`;
     ticks.appendChild(tick);
   }
@@ -571,7 +573,7 @@ function updatePlayButton() {
 
 function onKey(event) {
   const tag = event.target.tagName;
-  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || event.target === scrubber) return;
   if (event.code === 'Space') {
     event.preventDefault();
     togglePlay();

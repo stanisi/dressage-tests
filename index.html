@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Memorize dressage tests by watching the pattern in a 20×40 or 20×60 arena.">
+  <meta name="description" content="Memorize dressage tests by watching the pattern in a 20×60 arena.">
   <meta name="theme-color" content="#1e4d38">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,30 +17,33 @@
 </head>
 <body>
   <div class="app">
-    <header class="top">
-      <div class="title-row">
-        <div class="brand">
-          <span class="mark" aria-hidden="true"></span>
-          <div>
-            <h1>Dressage Tests</h1>
-            <p class="sub" id="testMeta">Study pattern</p>
-          </div>
-        </div>
-        <div class="seg arena-seg" role="group" aria-label="Arena size">
-          <button type="button" data-arena="small" aria-pressed="true">20×40</button>
-          <button type="button" data-arena="standard" aria-pressed="false">20×60</button>
+    <div class="stage">
+      <div class="rail">
+        <button type="button" id="memory" class="rail-btn" aria-pressed="false" aria-label="Memory mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 12s3.6-6 9-6 9 6 9 6-3.6 6-9 6-9-6-9-6z"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+            <path class="mem-slash" d="M5 19 19 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" id="quarters" class="rail-btn" aria-pressed="false" aria-label="Quarter lines">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M6.5 4v16M17.5 4v16"/>
+            <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M12 4v16"/>
+          </svg>
+        </button>
+      </div>
+      <div class="arena-frame" id="arenaFrame">
+        <canvas id="arena" aria-label="Dressage arena with the horse and the test pattern"></canvas>
+        <p class="memory-note" id="memoryNote" hidden>Memory mode — the path appears as you ride it</p>
+      </div>
+      <div class="timeline">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+        <div id="scrubber" class="scrubber" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="0" aria-valuemax="10000" aria-valuenow="0">
+          <div class="scrub-fill"></div>
+          <div class="scrub-thumb"></div>
         </div>
       </div>
-      <label class="select-wrap">
-        <span class="sr">Test</span>
-        <select id="testSelect"></select>
-      </label>
-      <p class="blurb" id="blurb"></p>
-    </header>
-
-    <div class="stage">
-      <canvas id="arena" aria-label="Dressage arena with the horse and the test pattern"></canvas>
-      <p class="memory-note" id="memoryNote" hidden>Memory mode — the path appears as you ride it</p>
     </div>
 
     <section class="panel" aria-label="Playback">
@@ -61,12 +64,6 @@
         <li><i class="g-trot"></i>Trot</li>
         <li><i class="g-canter"></i>Canter</li>
       </ul>
-
-      <div class="timeline">
-        <div class="ticks" id="ticks" aria-hidden="true"></div>
-        <label class="sr" for="scrubber">Timeline</label>
-        <input id="scrubber" type="range" min="0" max="10000" value="0" step="1">
-      </div>
 
       <div class="transport">
         <button type="button" id="prev" class="icon-btn" aria-label="Previous movement">
@@ -90,11 +87,6 @@
           <button type="button" data-speed="2" aria-pressed="false">2×</button>
         </div>
         <p class="clock" id="clock">0:00 / 0:00</p>
-      </div>
-
-      <div class="options">
-        <button type="button" id="memory" class="toggle" aria-pressed="false">Memory mode</button>
-        <button type="button" id="quarters" class="toggle" aria-pressed="false">Quarter lines</button>
       </div>
     </section>
   </div>
