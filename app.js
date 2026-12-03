@@ -23,7 +23,6 @@ const scrubber = document.querySelector('#scrubber');
 const playButton = document.querySelector('#play');
 const clock = document.querySelector('#clock');
 const memoryButton = document.querySelector('#memory');
-const memoryNote = document.querySelector('#memoryNote');
 const quartersButton = document.querySelector('#quarters');
 const speedButtons = document.querySelector('.speeds');
 
@@ -73,7 +72,6 @@ function boot() {
   memoryButton.addEventListener('click', () => {
     state.memory = !state.memory;
     memoryButton.setAttribute('aria-pressed', String(state.memory));
-    memoryNote.hidden = !state.memory;
   });
   quartersButton.addEventListener('click', () => {
     state.quarters = !state.quarters;
@@ -355,50 +353,39 @@ function drawMarkers() {
 
 function drawHorse(x, y, angle) {
   const pxPerMeter = view.aw / 20;
-  const scale = Math.min(2.5, Math.max(0.95, (pxPerMeter * 2.6) / 22));
+  const scale = Math.max(0.95, (pxPerMeter * 2.6) / 22) * 2;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.scale(scale, scale);
-  ctx.fillStyle = 'rgba(255, 252, 247, 0.95)';
-  ctx.beginPath();
-  ctx.ellipse(-0.6, 0, 8.4, 3.7, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(50, 36, 18, 0.18)';
-  ctx.beginPath();
-  ctx.ellipse(0, 3, 8, 3.1, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#2a1c14';
-  ctx.lineWidth = 1.7;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-7.2, 0.2);
-  ctx.quadraticCurveTo(-12, -2.4, -12.4, 2.4);
-  ctx.stroke();
   ctx.fillStyle = '#4a3428';
+  ctx.strokeStyle = '#4a3428';
+  ctx.lineCap = 'round';
+
+  ctx.lineWidth = 1.35;
   ctx.beginPath();
-  ctx.ellipse(-3.2, 0, 4.4, 2.7, 0, 0, Math.PI * 2);
+  ctx.moveTo(-5.4, 0);
+  ctx.lineTo(-11.0, 0);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(-2.2, 0, 3.6, 2.65, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.ellipse(1.4, 0, 5, 2.35, 0, 0, Math.PI * 2);
+  ctx.ellipse(2.5, 0, 4.15, 2.25, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(4.2, -1.1);
-  ctx.quadraticCurveTo(7.4, -3.4, 9.3, -1);
-  ctx.quadraticCurveTo(8.2, 1.5, 5.1, 1.45);
+  ctx.ellipse(6.9, 0, 2.15, 1.15, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.ellipse(10.5, -0.45, 2.35, 1.45, 0.35, 0, Math.PI * 2);
+  ctx.ellipse(9.7, 0, 1.85, 0.95, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(9.4, -1.7);
-  ctx.lineTo(9.7, -3.6);
-  ctx.lineTo(10.9, -1.5);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255, 244, 230, 0.22)';
-  ctx.beginPath();
-  ctx.ellipse(0.6, -0.8, 2.5, 0.7, 0, 0, Math.PI * 2);
-  ctx.fill();
+
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(8.35, side * 1.05, 0.85, 0.32, side * 0.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -517,6 +504,7 @@ function refreshReadout() {
     gaitBadge.dataset.gait = movement.gait;
     movText.textContent = movement.text;
     cardAccent.style.background = GAIT_COLOR[movement.gait];
+    markCurrentTick(movement.id);
   }
   const ratio = state.runtime.duration ? state.time / state.runtime.duration : 0;
   scrubber.style.setProperty('--progress', `${ratio * 100}%`);
@@ -556,19 +544,28 @@ function seekRatio(ratio) {
 
 function renderTicks() {
   ticks.replaceChildren();
+  const duration = state.runtime.duration || 1;
   for (const movement of state.runtime.movements) {
-    if (movement.movementNumber === 1) continue;
     const tick = document.createElement('span');
-    tick.style.bottom = `${(movement.start / state.runtime.duration) * 100}%`;
+    const mid = (movement.start + movement.end) / 2;
+    tick.textContent = String(movement.movementNumber);
+    tick.dataset.movement = movement.id;
+    tick.style.bottom = `${(mid / duration) * 100}%`;
+    tick.style.color = GAIT_COLOR[movement.gait];
     tick.title = `Movement ${movement.movementNumber}`;
     ticks.appendChild(tick);
   }
 }
 
+function markCurrentTick(movementId) {
+  for (const tick of ticks.children) {
+    tick.classList.toggle('is-current', tick.dataset.movement === movementId);
+  }
+}
+
 function updatePlayButton() {
   playButton.setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
-  playButton.querySelector('.icon-play').hidden = state.playing;
-  playButton.querySelector('.icon-pause').hidden = !state.playing;
+  playButton.classList.toggle('is-playing', state.playing);
 }
 
 function onKey(event) {

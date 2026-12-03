@@ -127,25 +127,6 @@ canvas {
   touch-action: none;
 }
 
-.memory-note {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 24px);
-  margin: 0;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(23, 48, 40, 0.9);
-  color: white;
-  font-size: 0.75rem;
-  line-height: 1.3;
-  text-align: center;
-  pointer-events: none;
-}
-
-.memory-note[hidden] { display: none; }
-
 .panel {
   padding: 8px 12px 12px;
   background: var(--panel);
@@ -247,19 +228,26 @@ canvas {
   position: absolute;
   top: 14px;
   bottom: 14px;
-  left: 4px;
-  width: 10px;
+  left: 0;
+  width: 18px;
   pointer-events: none;
 }
 
 .ticks span {
   position: absolute;
-  left: 0;
-  width: 10px;
-  height: 2px;
-  margin-bottom: -1px;
-  border-radius: 1px;
-  background: rgba(23, 48, 40, 0.38);
+  right: 0;
+  width: 16px;
+  transform: translateY(50%);
+  text-align: right;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.ticks span.is-current {
+  font-size: 12px;
 }
 
 .scrubber {
@@ -350,7 +338,10 @@ canvas {
   place-items: center;
 }
 
-.play svg[hidden] { display: none; }
+.play .icon-pause,
+.play.is-playing .icon-play { display: none; }
+
+.play.is-playing .icon-pause { display: block; }
 
 .text-btn {
   padding: 0 12px;

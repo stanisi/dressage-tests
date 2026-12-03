@@ -1,5 +1,5 @@
 /* Bump CACHE after changing any cached file so installed copies refresh. */
-const CACHE = 'dressage-arena-v4';
+const CACHE = 'dressage-arena-v5';
 
 const ASSETS = [
   './index.html',
