@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Memorize dressage tests by watching the pattern in a 20×40 or 20×60 arena.">
+  <meta name="theme-color" content="#1e4d38">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dressage">
+  <title>Dressage Tests</title>
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="title-row">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"></span>
+          <div>
+            <h1>Dressage Tests</h1>
+            <p class="sub" id="testMeta">Study pattern</p>
+          </div>
+        </div>
+        <div class="seg arena-seg" role="group" aria-label="Arena size">
+          <button type="button" data-arena="small" aria-pressed="true">20×40</button>
+          <button type="button" data-arena="standard" aria-pressed="false">20×60</button>
+        </div>
+      </div>
+      <label class="select-wrap">
+        <span class="sr">Test</span>
+        <select id="testSelect"></select>
+      </label>
+      <p class="blurb" id="blurb"></p>
+    </header>
+
+    <div class="stage">
+      <canvas id="arena" aria-label="Dressage arena with the horse and the test pattern"></canvas>
+      <p class="memory-note" id="memoryNote" hidden>Memory mode — the path appears as you ride it</p>
+    </div>
+
+    <section class="panel" aria-label="Playback">
+      <article class="card" id="card" aria-live="polite">
+        <div class="card-accent" id="cardAccent"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <p class="mov-num"><span id="movNum">1</span> <span class="mov-of" id="movOf">of 1</span></p>
+            <span class="badge" id="gaitBadge" data-gait="trot">Trot</span>
+          </div>
+          <p class="directive" id="movText"></p>
+        </div>
+      </article>
+
+      <ul class="legend" aria-label="Gait colors">
+        <li><i class="g-halt"></i>Halt</li>
+        <li><i class="g-walk"></i>Walk</li>
+        <li><i class="g-trot"></i>Trot</li>
+        <li><i class="g-canter"></i>Canter</li>
+      </ul>
+
+      <div class="timeline">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+        <label class="sr" for="scrubber">Timeline</label>
+        <input id="scrubber" type="range" min="0" max="10000" value="0" step="1">
+      </div>
+
+      <div class="transport">
+        <button type="button" id="prev" class="icon-btn" aria-label="Previous movement">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5h2.2v14H6V5zm12.2 0v14L8.4 12l9.8-7z"/></svg>
+        </button>
+        <button type="button" id="play" class="play" aria-label="Play">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6L19.2 12 8 5.2z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M6 5h4.2v14H6V5zm7.8 0H18v14h-4.2V5z"/></svg>
+        </button>
+        <button type="button" id="next" class="icon-btn" aria-label="Next movement">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.8 5H18v14h-2.2V5zM5.8 5v14L15.6 12 5.8 5z"/></svg>
+        </button>
+        <button type="button" id="restart" class="text-btn">Restart</button>
+      </div>
+
+      <div class="options">
+        <div class="seg speeds" role="group" aria-label="Playback speed">
+          <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+          <button type="button" data-speed="1" aria-pressed="true">1×</button>
+          <button type="button" data-speed="1.5" aria-pressed="false">1.5×</button>
+          <button type="button" data-speed="2" aria-pressed="false">2×</button>
+        </div>
+        <p class="clock" id="clock">0:00 / 0:00</p>
+      </div>
+
+      <div class="options">
+        <button type="button" id="memory" class="toggle" aria-pressed="false">Memory mode</button>
+        <button type="button" id="quarters" class="toggle" aria-pressed="false">Quarter lines</button>
+      </div>
+    </section>
+  </div>
+  <noscript>Dressage Tests needs JavaScript to draw the arena.</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

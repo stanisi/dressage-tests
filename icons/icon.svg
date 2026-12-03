@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Dressage arena">
+  <rect width="512" height="512" fill="#1e4d38"/>
+  <rect x="176" y="56" width="160" height="400" rx="6" fill="#e6d3a8" stroke="#f7f4ee" stroke-width="12"/>
+  <line x1="256" y1="72" x2="256" y2="440" stroke="#8d7350" stroke-width="4"/>
+  <path d="M256 360c48-8 78-78 36-124" fill="none" stroke="#1d5eae" stroke-width="12" stroke-linecap="round"/>
+  <path d="M232 214l46 10-34 28z" fill="#4a3428"/>
+  <text x="256" y="48" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#f4faf6">C</text>
+  <text x="256" y="492" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#f4faf6">A</text>
+</svg>
